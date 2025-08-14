@@ -1,0 +1,138 @@
+= Get OAuth Token Policy
+
+== Phase
+
+[cols="4*", options="header"]
+|===
+^|onRequest
+^|onResponse
+^|onMessageRequest
+^|onMessageResponse
+
+^.^| X
+^.^| -
+^.^| -
+^.^| -
+
+|===
+
+== Description
+
+As part of a Gravitee API Request phase, obtain an OAuth2 token (and optionally store in a Cache Resource for future use).
+
+When reusing the token from the cache, the policy will first check the tokens' expiration, and automatically refresh the token when needed.
+
+== Configuration
+
+|===
+|Property |Required |Description |Default
+
+.^|oauthTokenUrl
+^.^|X
+|Specify your OAuth Token endpoint URL. (Supports EL)
+^.^|-
+
+.^|useSystemProxy
+^.^|-
+|[boolean] Toggle on to use the defined system proxy
+^.^|false
+
+.^|oauthClientId
+^.^|X
+|Specify your OAuth client id. (Supports EL)
+^.^|-
+
+.^|oauthClientSecret
+^.^|X
+|Specify your OAuth client secret. (Supports EL)
+^.^|-
+
+.^|oauthGrantType
+^.^|X
+|Specify your OAuth grant type
+^.^|client_credentials
+
+.^|oauthScopes
+^.^|-
+|Specify your requested scopes (space-delimited values)
+^.^|-
+
+.^|clientAuthentication
+^.^|X
+|Send client credentials in Auth header or in Body? (BASIC_AUTH_HEADER or CLIENT_CREDENTIALS_IN_BODY)
+^.^|BASIC_AUTH_HEADER
+
+.^|oauthTokenHeaderName
+^.^|X
+|Specify a HTTP Header name to add the OAuth Token into
+^.^|Authorization
+
+.^|oauthTokenCacheResource
+^.^|-
+|Select a pre-configured Cache Resource
+^.^|-
+
+.^|oauthTokenCacheExpirationGracePeriod
+^.^|-
+|Specify a grace period (seconds) so that tokens are refreshed before their expiration
+^.^|60
+
+|===
+
+
+[source, json]
+.Get OAuth Token Policy example:
+----
+{
+  "policy": "get-oauth-token",
+  "configuration": {
+	"oauthTokenUrl": "https://your.auth.server.com/oauth/token",
+	"oauthClientId": "my-client-id",
+	"oauthClientSecret": "my-client-secret",
+	"oauthGrantType": "client_credentials",
+	"clientAuthentication": "BASIC_AUTH_HEADER",
+	"oauthTokenHeaderName": "Authorization",
+	"oauthTokenCacheResource": "my-token-cache",
+	"oauthTokenCacheExpirationGracePeriod": "30"
+  }
+}
+----
+
+== Http Status Code
+
+|===
+|Code |Message
+
+.^| ```500```
+| In case of:
+
+* Invalid or incorrect client id or secret
+
+* Unable to connect to configured OAuth Token URL
+
+* Incorrect usage of grant type
+
+* Incorrect client authentication type (e.g. BASIC_AUTH_HEADER or CLIENT_CREDENTIALS_IN_BODY)
+
+|===
+
+== Errors
+
+If you're looking to override the default response provided by the policy, you can do it
+thanks to the response templates feature. These templates must be define at the API level (see `Response Templates`
+from the `Entrypoints` menu).
+
+Here are the error keys sent by this policy:
+
+[cols="2*", options="header"]
+|===
+^|Key
+^|Parameters
+
+.^|GET_OAUTH_TOKEN_FAILURE
+^.^|-
+
+.^|GET_OAUTH_TOKEN_FROM_CACHE_ERROR_PROCESSING_JSON
+^.^|-
+
+|===
